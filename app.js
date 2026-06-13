@@ -1,8 +1,9 @@
 /* ============================================================
    QuickQuote — app logic
-   A small state machine: landing → capture → analyzing → estimate.
-   No backend, no dependencies. Everything below simulates the
-   product so it can be shown live.
+   A small state machine: landing → upload → ingest → estimate.
+   Pure front-end demo: the uploaded video never leaves the
+   browser, the 10-second "ingest" is a simulated progress pass,
+   and the estimate is rendered from fixed sample data.
    ============================================================ */
 
 const $  = (s, r = document) => r.querySelector(s);
@@ -11,35 +12,31 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 const fmt$  = n => money.format(n);
 
-let current = SCENARIOS.plumbing;   // active scenario
-let captureTimer = null;
-let analyzeTimer = null;
+let current     = SCENARIOS[DEFAULT_SCENARIO];  // active scenario
+let mediaMode   = null;                          // 'video' | 'sample' | null
+let uploadedURL = null;                          // object URL for the chosen video
+let ingestTimer = null;
 
 /* ----------------------------- navigation ----------------------------- */
 
 function goto(name) {
-  // tear down any running timers from prior screens
-  if (captureTimer) { clearInterval(captureTimer); captureTimer = null; }
-  if (analyzeTimer) { clearInterval(analyzeTimer); analyzeTimer = null; }
+  if (ingestTimer) { clearInterval(ingestTimer); ingestTimer = null; }
 
   $$('.screen').forEach(s => s.classList.remove('is-active'));
   $(`#screen-${name}`).classList.add('is-active');
+  if (name !== 'landing') window.scrollTo({ top: 0 });
 
-  if (name !== 'landing') window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
-
-  if (name === 'capture')   enterCapture();
-  if (name === 'analyzing') runAnalysis();
-  if (name === 'estimate')  renderEstimate();
+  if (name === 'upload')   enterUpload();
+  if (name === 'ingest')   runIngest();
+  if (name === 'estimate') renderEstimate();
 }
 
-// wire every [data-goto]
 $$('[data-goto]').forEach(el => el.addEventListener('click', () => goto(el.dataset.goto)));
 
-/* ----------------------------- scenarios on landing ----------------------------- */
+/* ----------------------------- scenario cards on landing ----------------------------- */
 
 function buildScenarioGrid() {
-  const grid = $('#scenario-grid');
-  grid.innerHTML = SCENARIO_ORDER.map(id => {
+  $('#scenario-grid').innerHTML = SCENARIO_ORDER.map(id => {
     const s = SCENARIOS[id];
     return `
       <button class="scenario" data-scenario="${id}">
@@ -51,187 +48,202 @@ function buildScenarioGrid() {
           </div>
         </div>
         <div class="scenario__chips">${s.chips.map(c => `<span>${c}</span>`).join('')}</div>
-        <span class="scenario__go">Film this job →</span>
+        <span class="scenario__go">Build this estimate →</span>
       </button>`;
   }).join('');
 
-  $$('.scenario', grid).forEach(btn =>
-    btn.addEventListener('click', () => { selectScenario(btn.dataset.scenario); goto('capture'); }));
+  $$('.scenario', $('#scenario-grid')).forEach(btn =>
+    btn.addEventListener('click', () => { pickSample(btn.dataset.scenario); goto('ingest'); }));
 }
 
-function selectScenario(id) {
-  current = SCENARIOS[id] || SCENARIOS.plumbing;
+/* ----------------------------- upload ----------------------------- */
+
+function buildSampleChips() {
+  $('#upload-samples').innerHTML = SCENARIO_ORDER.map(id => {
+    const s = SCENARIOS[id];
+    return `<button class="sample-chip" data-scenario="${id}">
+      <span class="sample-chip__emoji">${s.emoji}</span>
+      <span><b>${s.label}</b><i>${s.blurb}</i></span>
+    </button>`;
+  }).join('');
+  $$('.sample-chip').forEach(b => b.addEventListener('click', () => pickSample(b.dataset.scenario)));
 }
 
-/* ----------------------------- capture ----------------------------- */
+function enterUpload() {
+  // reset selection state each visit
+  clearUpload();
+  $$('.sample-chip').forEach(c => c.classList.remove('is-active'));
+  mediaMode = null;
+  $('#upload-go').disabled = true;
+}
 
-function enterCapture() {
+function handleFile(file) {
+  if (!file) return;
+  if (!file.type.startsWith('video/')) { toast('Please choose a video file (MP4, MOV, WebM).'); return; }
+
+  if (uploadedURL) URL.revokeObjectURL(uploadedURL);
+  uploadedURL = URL.createObjectURL(file);
+
+  const v = $('#upload-video');
+  v.src = uploadedURL;
+  v.play().catch(() => {});
+  $('#upload-filename').textContent = file.name;
+  $('#upload-filesize').textContent = (file.size / (1024 * 1024)).toFixed(1) + ' MB';
+  $('#dropzone-empty').hidden = true;
+  $('#dropzone-preview').hidden = false;
+  $('#dropzone').classList.add('has-file');
+
+  // an upload maps to the featured estimate
+  mediaMode = 'video';
+  current = SCENARIOS[DEFAULT_SCENARIO];
+  $$('.sample-chip').forEach(c => c.classList.remove('is-active'));
+  $('#upload-go').disabled = false;
+}
+
+function clearUpload() {
+  if (uploadedURL) { URL.revokeObjectURL(uploadedURL); uploadedURL = null; }
+  const v = $('#upload-video'); v.removeAttribute('src'); v.load();
+  $('#file-input').value = '';
+  $('#dropzone-empty').hidden = false;
+  $('#dropzone-preview').hidden = true;
+  $('#dropzone').classList.remove('has-file');
+  if (mediaMode === 'video') { mediaMode = null; $('#upload-go').disabled = true; }
+}
+
+function pickSample(id) {
+  current = SCENARIOS[id] || SCENARIOS[DEFAULT_SCENARIO];
+  mediaMode = 'sample';
+  // dropping a sample supersedes any uploaded clip
+  if (uploadedURL) clearUpload();
+  $$('.sample-chip').forEach(c => c.classList.toggle('is-active', c.dataset.scenario === id));
+  $('#upload-go').disabled = false;
+}
+
+// dropzone wiring
+const dz = $('#dropzone');
+$('#file-input').addEventListener('change', e => handleFile(e.target.files[0]));
+$('#upload-clear').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); clearUpload(); });
+['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('is-drag'); }));
+['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('is-drag'); }));
+dz.addEventListener('drop', e => handleFile(e.dataTransfer.files[0]));
+$('#upload-go').addEventListener('click', () => { if (mediaMode) goto('ingest'); });
+
+/* ----------------------------- ingest (10 seconds) ----------------------------- */
+
+const RING_LEN  = 327;    // ~2πr, r=52
+const INGEST_MS = 10000;  // exactly 10s, as requested
+
+function runIngest() {
   const s = current;
-  $('#capture-title').textContent = `Film the walkthrough — ${s.label.toLowerCase()}`;
-  $('#capture-sub').textContent = `Tap record. We'll simulate a 30-second walk of a ${s.blurb.toLowerCase()} and show what QuickQuote picks up in real time.`;
-  $('#capture-chips').innerHTML = s.chips.map(c => `<span>${c}</span>`).join('');
-  $('#cam-addr').textContent = s.addr;
-  $('#cam-scene').innerHTML = s.scene;
-  resetCaptureUI();
-}
 
-function resetCaptureUI() {
-  $('#cam-dets').innerHTML = '';
-  $('#cam-timer').textContent = '0:00';
-  $('#cam-rec').classList.remove('is-live');
-  $('#shutter').classList.remove('is-recording');
-  $('#shutter').disabled = false;
-  const t = $('#cam-transcript');
-  t.classList.remove('is-on', 'done');
-  $('#transcript-text').textContent = '';
-}
+  // media: the uploaded video, or the sample scene
+  const frame = $('#ingest-frame');
+  if (mediaMode === 'video' && uploadedURL) {
+    frame.innerHTML = `<video src="${uploadedURL}" autoplay muted loop playsinline></video>`;
+    const v = frame.querySelector('video'); if (v) v.play().catch(() => {});
+  } else {
+    frame.innerHTML = `<div class="ingest__scene">${s.scene}</div>`;
+  }
 
-// recording simulation -------------------------------------------------
-const TICK_MS = 100;          // wall-clock tick
-const SCENE_PER_TICK = 0.34;  // scene-seconds advanced per tick (~9s real for 30s scene)
-const CHAR_MS = 24;           // transcript typing speed
-
-function startRecording() {
-  const s = current;
-  resetCaptureUI();
-
-  $('#shutter').classList.add('is-recording');
-  $('#shutter').disabled = true;          // one take per visit; Skip still available
-  $('#cam-rec').classList.add('is-live');
-  $('#cam-transcript').classList.add('is-on');
-
-  const dets = [...s.detections].sort((a, b) => a.t - b.t);
-  const lines = [...s.transcript].sort((a, b) => a.t - b.t);
-  const shown = new Set();
-  let sceneT = 0;
-  let lineIdx = -1, lineStart = 0;
-
-  captureTimer = setInterval(() => {
-    sceneT = Math.min(30, sceneT + SCENE_PER_TICK);
-    $('#cam-timer').textContent = '0:' + String(Math.floor(sceneT)).padStart(2, '0');
-
-    // reveal detections whose time has arrived
-    dets.forEach((d, i) => {
-      if (!shown.has(i) && d.t <= sceneT) { shown.add(i); addDetection(d); }
-    });
-
-    // advance transcript to the latest line reached
-    let target = -1;
-    lines.forEach((l, i) => { if (l.t <= sceneT) target = i; });
-    if (target !== lineIdx) { lineIdx = target; lineStart = performance.now(); }
-    if (lineIdx >= 0) {
-      const full = lines[lineIdx].text;
-      const chars = Math.floor((performance.now() - lineStart) / CHAR_MS);
-      $('#transcript-text').textContent = full.slice(0, chars);
-    }
-
-    if (sceneT >= 30) {
-      clearInterval(captureTimer); captureTimer = null;
-      $('#transcript-text').textContent = lines[lines.length - 1].text;
-      $('#cam-transcript').classList.add('done');
-      $('#cam-rec').classList.remove('is-live');
-      $('#shutter').classList.remove('is-recording');
-      setTimeout(() => goto('analyzing'), 750);
-    }
-  }, TICK_MS);
-}
-
-function addDetection(d) {
-  const el = document.createElement('div');
-  el.className = `cam-det cam-det--${d.kind}`;
-  el.style.left = d.x + '%';
-  el.style.top  = d.y + '%';
-  el.innerHTML = `<span class="cam-det__box">${d.label}</span><span class="cam-det__dot"></span>`;
-  $('#cam-dets').appendChild(el);
-}
-
-$('#shutter').addEventListener('click', startRecording);
-$('#cam-skip').addEventListener('click', () => goto('estimate'));
-
-/* ----------------------------- analyzing ----------------------------- */
-
-const RING_LEN = 327; // ~2πr, r=52
-
-function runAnalysis() {
-  const s = current;
-  $('#analyze-head').textContent = 'Building your estimate';
+  // reset overlays + panel
+  $('#ingest-dets').innerHTML = '';
+  $('#ingest-caption').textContent = '';
+  $('#ingest-caption').classList.remove('is-on');
+  $('#ingest-found').innerHTML = '';
+  $('#ingest-head').textContent = 'Ingesting walkthrough…';
   $('#ring-fg').style.strokeDashoffset = RING_LEN;
-  $('#analyze-pct').textContent = '0';
-  $('#analyze-found').innerHTML = '';
+  $('#ingest-pct').textContent = '0';
+  $('#ingest-time').textContent = '0:00 / 0:10';
 
   const steps = s.analysis;
-  $('#analyze-steps').innerHTML = steps.map(t =>
-    `<li><span class="ic"></span><span class="lbl">${t}</span></li>`).join('');
-  const stepEls = $$('#analyze-steps li');
+  $('#ingest-steps').innerHTML = steps.map(t => `<li><span class="ic"></span><span class="lbl">${t}</span></li>`).join('');
+  const stepEls = $$('#ingest-steps li');
 
-  const found = s.found;
-  const foundShown = new Set();
+  const dets   = [...s.detections].sort((a, b) => a.t - b.t);
+  const lines  = [...s.transcript];
+  const found  = s.found;
+  const shownDet = new Set(), shownFound = new Set();
+  let lineIdx = -1;
 
-  const DURATION = 3200;
   let elapsed = 0;
+  ingestTimer = setInterval(() => {
+    elapsed += 50;
+    const p = Math.min(1, elapsed / INGEST_MS);
 
-  analyzeTimer = setInterval(() => {
-    elapsed += 60;
-    const p = Math.min(1, elapsed / DURATION);
-
-    // ring + percentage
+    // ring + readouts
     $('#ring-fg').style.strokeDashoffset = RING_LEN * (1 - p);
-    $('#analyze-pct').textContent = Math.round(p * 100);
+    $('#ingest-pct').textContent = Math.round(p * 100);
+    $('#ingest-time').textContent = `0:${String(Math.min(10, Math.floor(p * 10))).padStart(2, '0')} / 0:10`;
 
     // steps
     const activeIdx = Math.min(steps.length - 1, Math.floor(p * steps.length));
     stepEls.forEach((li, i) => {
-      li.classList.toggle('done', i < activeIdx || p >= 1);
+      const done = i < activeIdx || p >= 1;
+      li.classList.toggle('done', done);
       li.classList.toggle('active', i === activeIdx && p < 1);
-      const ic = $('.ic', li);
-      if (i < activeIdx || p >= 1) ic.innerHTML = '✓';
-      else if (i === activeIdx)   ic.innerHTML = '<span class="spinner"></span>';
-      else                        ic.innerHTML = '';
+      $('.ic', li).innerHTML = done ? '✓' : (i === activeIdx ? '<span class="spinner"></span>' : '');
     });
 
-    // detected items pop in during the back half
+    // detections spread across the first ~85%
+    dets.forEach((d, i) => {
+      const at = 0.08 + (i / dets.length) * 0.78;
+      if (p >= at && !shownDet.has(i)) { shownDet.add(i); addDet(d); }
+    });
+
+    // rolling caption from the narration
+    const li = Math.min(lines.length - 1, Math.floor(p * lines.length));
+    if (li !== lineIdx && lines[li]) {
+      lineIdx = li;
+      const cap = $('#ingest-caption');
+      cap.textContent = '🎙  ' + lines[li].text;
+      cap.classList.remove('is-on'); void cap.offsetWidth; cap.classList.add('is-on');
+    }
+
+    // detected items in the back half
     found.forEach((f, i) => {
-      const threshold = 0.45 + (i / found.length) * 0.5;
-      if (p >= threshold && !foundShown.has(i)) {
-        foundShown.add(i);
+      const at = 0.5 + (i / found.length) * 0.45;
+      if (p >= at && !shownFound.has(i)) {
+        shownFound.add(i);
         const span = document.createElement('span');
         span.textContent = f;
-        $('#analyze-found').appendChild(span);
+        $('#ingest-found').appendChild(span);
       }
     });
 
     if (p >= 1) {
-      clearInterval(analyzeTimer); analyzeTimer = null;
-      $('#analyze-head').textContent = 'Estimate ready';
+      clearInterval(ingestTimer); ingestTimer = null;
+      $('#ingest-head').textContent = 'Estimate ready';
       setTimeout(() => goto('estimate'), 550);
     }
-  }, 60);
+  }, 50);
+}
+
+function addDet(d) {
+  const el = document.createElement('div');
+  el.className = `vdet vdet--${d.kind}`;
+  el.style.left = d.x + '%';
+  el.style.top  = d.y + '%';
+  el.innerHTML = `<span class="vdet__box">${d.label}</span><span class="vdet__dot"></span>`;
+  $('#ingest-dets').appendChild(el);
 }
 
 /* ----------------------------- estimate ----------------------------- */
 
-function computeTotals(est) {
-  let materials = 0, total = 0;
-  est.lines.forEach(l => {
-    const amt = l.qty * l.unit;
-    total += amt;
-    if (l.kind === 'material') materials += amt;
-  });
-  const taxBase = est.taxBase === 'material' ? materials : total;
-  const tax = Math.round(taxBase * est.taxRate * 100) / 100;
-  return {
-    subtotal: Math.round(total * 100) / 100,
-    tax,
-    grand: Math.round((total + tax) * 100) / 100,
-    taxPct: (est.taxRate * 100).toFixed(2).replace(/\.?0+$/, ''),
-  };
+function computeTotals(e) {
+  let labor = 0, nonLabor = 0;
+  e.lines.forEach(l => { (l.kind === 'labor' ? (labor += l.amount) : (nonLabor += l.amount)); });
+  if (e.explicitTotals) {
+    const t = e.explicitTotals;
+    return { materials: t.materials, labor: t.labor, grand: t.total };
+  }
+  return { materials: nonLabor, labor, grand: nonLabor + labor };
 }
 
 function renderEstimate() {
   const e = current.estimate;
   const t = computeTotals(e);
 
-  $('#doc-company').innerHTML = e.company;
+  $('#doc-company').textContent = e.company;
   $('#doc-company-sub').textContent = e.companySub;
   $('#doc-estno').textContent = e.estNo;
   $('#doc-date').textContent = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
@@ -241,30 +253,23 @@ function renderEstimate() {
   $('#doc-jobdesc').textContent = e.jobDesc;
   $('#doc-notes').textContent = e.notes;
 
-  // line items
-  $('#doc-lines').innerHTML = e.lines.map(l => {
-    const amt = l.qty * l.unit;
-    return `<tr>
+  $('#doc-lines').innerHTML = e.lines.map((l, i) => `
+    <tr>
       <td>
-        <div class="line__desc">${l.desc}<span class="line__kind line__kind--${l.kind}">${l.kind}</span></div>
+        <div class="line__desc"><span class="line__no">${i + 1}</span>${l.desc}<span class="line__kind line__kind--${l.kind}">${l.kind}</span></div>
         ${l.sub ? `<div class="line__sub">${l.sub}</div>` : ''}
       </td>
       <td class="num">${l.qty}</td>
-      <td class="num">${fmt$(l.unit)}</td>
-      <td class="num">${fmt$(amt)}</td>
-    </tr>`;
-  }).join('');
+      <td class="num">${fmt$(l.amount)}</td>
+    </tr>`).join('');
 
-  // totals
   $('#doc-totals').innerHTML = `
-    <div class="tot"><span>Subtotal</span><b>${fmt$(t.subtotal)}</b></div>
-    <div class="tot"><span>Tax (${t.taxPct}% · materials)</span><b>${fmt$(t.tax)}</b></div>
-    <div class="tot tot--grand"><span>Estimate total</span><b>${fmt$(t.grand)}</b></div>
-    <div class="tot__hint">Itemized from a 30-sec walkthrough</div>`;
+    <div class="tot"><span>Materials subtotal</span><b>${fmt$(t.materials)}</b></div>
+    <div class="tot"><span>Labor</span><b>${fmt$(t.labor)}</b></div>
+    <div class="tot tot--grand"><span>Total</span><b>${fmt$(t.grand)}</b></div>
+    <div class="tot__hint">Itemized from your walkthrough</div>`;
 
-  // stash for the send flow
   current._total = t.grand;
-  $('#btn-send').textContent = 'Send to customer';
   primeSendModal();
 }
 
@@ -276,27 +281,19 @@ function primeSendModal() {
   const e = current.estimate;
   $('#modal-estno').textContent = e.estNo;
   $('#send-go').textContent = `Send estimate · ${fmt$(current._total)}`;
-  // reset to text method
   sendMethod = 'text';
   $$('#send-seg .seg__btn').forEach(b => b.classList.toggle('is-active', b.dataset.method === 'text'));
   applySendMethod();
-  // first-name greeting in the message
-  const first = e.customer;
-  $('#send-msg').value = `Hi ${first} — here's the estimate for the ${e.jobTitle.toLowerCase()} at ${e.address.split(',')[0]}. Tap to review & approve. Thanks! — ${e.company}`;
-  // ensure on step 1
+  $('#send-msg').value =
+    `Hi ${e.customer} — here's the estimate for the ${e.jobTitle.toLowerCase()} at ${e.address.split(',')[0]}. Tap to review & approve. Thanks! — ${e.company}`;
   $('#send-step-1').hidden = false;
   $('#send-step-2').hidden = true;
 }
 
 function applySendMethod() {
   const c = current.estimate.contact;
-  if (sendMethod === 'text') {
-    $('#send-to-label').textContent = 'Mobile number';
-    $('#send-to').value = c.phone;
-  } else {
-    $('#send-to-label').textContent = 'Email address';
-    $('#send-to').value = c.email;
-  }
+  $('#send-to-label').textContent = sendMethod === 'text' ? 'Mobile number' : 'Email address';
+  $('#send-to').value = sendMethod === 'text' ? c.phone : c.email;
 }
 
 function openModal()  { $('#send-modal').classList.add('is-open'); $('#send-modal').setAttribute('aria-hidden', 'false'); }
@@ -313,12 +310,9 @@ $$('#send-seg .seg__btn').forEach(b => b.addEventListener('click', () => {
 }));
 
 $('#send-go').addEventListener('click', () => {
-  const dest = $('#send-to').value;
-  $('#send-success-sub').textContent =
-    `Delivered to ${dest}. You'll get a ping the moment it's approved.`;
+  $('#send-success-sub').textContent = `Delivered to ${$('#send-to').value}. You'll get a ping the moment it's approved.`;
   $('#send-step-1').hidden = true;
   $('#send-step-2').hidden = false;
-  // re-trigger the check-draw animation
   const path = $('#check-path');
   path.style.animation = 'none'; void path.offsetWidth; path.style.animation = '';
 });
@@ -332,8 +326,8 @@ $('#btn-pdf').addEventListener('click', () => {
   setTimeout(() => toast(`${current.estimate.estNo}.pdf ready ✓`), 1100);
 });
 $('#btn-edit').addEventListener('click', () =>
-  toast('Tap any line to adjust qty, price, or labor — live in the full app.'));
-$('#btn-restart').addEventListener('click', () => goto('capture'));
+  toast('Tap any line to adjust qty or price — live in the full app.'));
+$('#btn-restart').addEventListener('click', () => goto('upload'));
 
 /* ----------------------------- toast ----------------------------- */
 
@@ -346,12 +340,9 @@ function toast(msg) {
   toastTimer = setTimeout(() => el.classList.remove('is-on'), 2600);
 }
 
-/* ----------------------------- keyboard niceties ----------------------------- */
-
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') closeModal();
-});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
 /* ----------------------------- init ----------------------------- */
 
 buildScenarioGrid();
+buildSampleChips();

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QuickQuote — Walkthrough to estimate before you're back in the truck</title>
-  <meta name="description" content="QuickQuote turns a 30-second job-site walkthrough into an itemized, priced, send-ready estimate. Estimating software for plumbers, electricians, HVAC, and more." />
+  <title>QuickQuote — Upload a walkthrough, get a send-ready estimate</title>
+  <meta name="description" content="QuickQuote turns a job-site walkthrough video into an itemized, priced, send-ready estimate. Estimating software for plumbers, electricians, HVAC, and more." />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230b1220'/><path d='M27 52l14 14 32-34' stroke='%2338e1b0' stroke-width='10' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -22,7 +22,7 @@
       <a href="#trades">Trades</a>
       <a href="#pricing">Pricing</a>
     </nav>
-    <button class="btn btn--primary btn--sm" data-goto="capture">Try the live demo</button>
+    <button class="btn btn--primary btn--sm" data-goto="upload">Try the live demo</button>
   </header>
 
   <main id="app">
@@ -32,17 +32,17 @@
       <div class="hero">
         <div class="hero__copy">
           <span class="eyebrow"><span class="dot"></span> Live, working demo — no sign-up</span>
-          <h1 class="hero__title">From walkthrough to estimate<br/><em>before you're back in the truck.</em></h1>
-          <p class="hero__sub">Film a 30-second walk-through of the job. QuickQuote identifies the work, pulls catalog pricing and your local labor rates, and hands you an itemized, send-ready estimate — in about a minute.</p>
+          <h1 class="hero__title">Upload the walkthrough.<br/><em>Get a send-ready estimate.</em></h1>
+          <p class="hero__sub">Drop in a 30-second job-site video. QuickQuote ingests it, identifies the work, pulls catalog pricing and your local labor rates, and hands you an itemized, send-ready estimate — in about a minute.</p>
           <div class="hero__cta">
-            <button class="btn btn--primary btn--lg" data-goto="capture">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M10 8.5v7l6-3.5-6-3.5Z" fill="currentColor"/></svg>
-              Start a walkthrough
+            <button class="btn btn--primary btn--lg" data-goto="upload">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7 9m5-5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              Upload a walkthrough
             </button>
             <button class="btn btn--ghost btn--lg" data-goto="estimate">See a finished estimate →</button>
           </div>
           <div class="hero__stats">
-            <div><strong>58&nbsp;sec</strong><span>avg. walkthrough → estimate</span></div>
+            <div><strong>58&nbsp;sec</strong><span>upload → estimate</span></div>
             <div><strong>1,400+</strong><span>SKUs auto-matched</span></div>
             <div><strong>32%</strong><span>more jobs quoted on-site</span></div>
           </div>
@@ -55,23 +55,24 @@
             <div class="phone__screen phone__screen--preview">
               <div class="preview-card">
                 <div class="preview-card__head">
-                  <span class="tag tag--live">● REC 0:23</span>
-                  <span class="preview-card__addr">142 Oakmont Dr</span>
+                  <span class="tag tag--live">● INGESTING 0:07</span>
+                  <span class="preview-card__addr">Bronx, NY</span>
                 </div>
                 <div class="preview-scene">
-                  <div class="det det--a">40-gal heater · aged ’09</div>
-                  <div class="det det--b">No expansion tank</div>
-                  <div class="det det--c">Corroded shutoff</div>
+                  <div class="preview-scan"></div>
+                  <div class="det det--a">100A main · maxed</div>
+                  <div class="det det--b">EV charger · 50A</div>
+                  <div class="det det--c">New AC load</div>
                 </div>
                 <div class="preview-card__foot">
                   <div class="bar"><i style="width:72%"></i></div>
-                  <span>Matching SKUs &amp; labor…</span>
+                  <span>Running load calc &amp; pricing…</span>
                 </div>
               </div>
               <div class="preview-quote">
-                <div class="preview-quote__row"><span>50-gal gas water heater</span><b>$1,249</b></div>
-                <div class="preview-quote__row"><span>Install &amp; connections (3.0 hr)</span><b>$435</b></div>
-                <div class="preview-quote__row preview-quote__row--total"><span>Estimate total</span><b>$2,661.51</b></div>
+                <div class="preview-quote__row"><span>200A meter-main combo</span><b>$385</b></div>
+                <div class="preview-quote__row"><span>Labor · 12 hrs</span><b>$1,500</b></div>
+                <div class="preview-quote__row preview-quote__row--total"><span>Estimate total</span><b>$3,945</b></div>
               </div>
             </div>
           </div>
@@ -79,12 +80,12 @@
         </div>
       </div>
 
-      <!-- logos / trust strip -->
+      <!-- trust strip -->
       <div class="trust">
         <span>Built for the trades</span>
         <ul>
-          <li>🔧 Plumbing</li>
           <li>⚡ Electrical</li>
+          <li>🔧 Plumbing</li>
           <li>❄️ HVAC</li>
           <li>🪚 Remodeling</li>
           <li>🏠 Roofing</li>
@@ -98,14 +99,14 @@
           <article class="step">
             <div class="step__num">1</div>
             <div class="step__icon">🎥</div>
-            <h3>Film the job</h3>
-            <p>Walk the space and talk like you normally would. “This 40-gallon’s the original, needs to come out…” QuickQuote listens and watches.</p>
+            <h3>Upload the walkthrough</h3>
+            <p>Film the space and talk like you normally would, then drop the clip in. “Panel’s full, they just put in an EV charger…” QuickQuote ingests it.</p>
           </article>
           <article class="step">
             <div class="step__num">2</div>
             <div class="step__icon">🧠</div>
             <h3>We do the take-off</h3>
-            <p>Fixtures, materials, code gaps, and access are identified, matched to live catalog SKUs, and priced with your labor rates.</p>
+            <p>Equipment, loads, code gaps, and access are identified, matched to live catalog SKUs, and priced with your labor rates.</p>
           </article>
           <article class="step">
             <div class="step__num">3</div>
@@ -115,7 +116,7 @@
           </article>
         </div>
         <div class="section__cta">
-          <button class="btn btn--primary btn--lg" data-goto="capture">Try it now — film a sample job</button>
+          <button class="btn btn--primary btn--lg" data-goto="upload">Upload a walkthrough</button>
         </div>
       </section>
 
@@ -139,7 +140,7 @@
               <li>✓ Catalog &amp; labor-rate library</li>
               <li>✓ Send by text &amp; email</li>
             </ul>
-            <button class="btn btn--ghost" data-goto="capture">Try the demo</button>
+            <button class="btn btn--ghost" data-goto="upload">Try the demo</button>
           </article>
           <article class="plan plan--featured">
             <span class="plan__badge">Most popular</span>
@@ -151,7 +152,7 @@
               <li>✓ Custom branding &amp; terms</li>
               <li>✓ QuickBooks &amp; Jobber sync</li>
             </ul>
-            <button class="btn btn--primary" data-goto="capture">Try the demo</button>
+            <button class="btn btn--primary" data-goto="upload">Try the demo</button>
           </article>
           <article class="plan">
             <h3>Shop</h3>
@@ -162,7 +163,7 @@
               <li>✓ Supplier price feeds</li>
               <li>✓ API &amp; dedicated support</li>
             </ul>
-            <button class="btn btn--ghost" data-goto="capture">Try the demo</button>
+            <button class="btn btn--ghost" data-goto="upload">Try the demo</button>
           </article>
         </div>
       </section>
@@ -176,70 +177,74 @@
       </footer>
     </section>
 
-    <!-- ===================== CAPTURE ===================== -->
-    <section class="screen screen--capture" id="screen-capture">
-      <div class="capture">
-        <div class="capture__intro">
-          <button class="back" data-goto="landing">← Back</button>
-          <h2 id="capture-title">Film the walkthrough</h2>
-          <p id="capture-sub">Tap record. We’ll simulate a 30-second site walk and show what QuickQuote picks up in real time.</p>
-          <div class="capture__chips" id="capture-chips"></div>
-          <p class="capture__hint">In the real app this is your phone camera. Here it’s a guided sample so you can see the magic.</p>
-        </div>
+    <!-- ===================== UPLOAD ===================== -->
+    <section class="screen screen--upload" id="screen-upload">
+      <div class="upload">
+        <button class="back" data-goto="landing">← Back</button>
+        <h2>Upload your walkthrough</h2>
+        <p class="upload__sub">Drop the 30-second job-site video below. QuickQuote ingests it and builds the estimate. <em>Your video stays in your browser — nothing is uploaded anywhere.</em></p>
 
-        <div class="capture__device">
-          <div class="phone">
-            <div class="phone__notch"></div>
-            <div class="phone__screen" id="cam">
-              <!-- camera chrome -->
-              <div class="cam__top">
-                <span class="cam__rec" id="cam-rec"><i></i> REC <b id="cam-timer">0:00</b></span>
-                <span class="cam__addr" id="cam-addr">142 Oakmont Dr</span>
-              </div>
-
-              <!-- the scene gets injected here -->
-              <div class="cam__scene" id="cam-scene"></div>
-
-              <!-- detections overlay -->
-              <div class="cam__dets" id="cam-dets"></div>
-
-              <!-- transcript -->
-              <div class="cam__transcript" id="cam-transcript"><span class="cam__mic">🎙</span><p id="transcript-text"></p></div>
-
-              <!-- shutter -->
-              <div class="cam__controls">
-                <button class="shutter" id="shutter" aria-label="Record">
-                  <span class="shutter__ring"></span>
-                  <span class="shutter__dot" id="shutter-dot"></span>
-                </button>
-                <button class="cam__skip" id="cam-skip">Skip to estimate →</button>
-              </div>
+        <label class="dropzone" id="dropzone">
+          <input type="file" id="file-input" accept="video/*" hidden />
+          <div class="dropzone__empty" id="dropzone-empty">
+            <div class="dropzone__icon">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none"><path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </div>
+            <strong>Drag &amp; drop a video here</strong>
+            <span>or <u>click to browse</u> — MP4, MOV, WebM</span>
+          </div>
+          <div class="dropzone__preview" id="dropzone-preview" hidden>
+            <video id="upload-video" muted playsinline loop></video>
+            <div class="dropzone__file">
+              <span class="dropzone__name" id="upload-filename">clip.mp4</span>
+              <span class="dropzone__size" id="upload-filesize"></span>
+              <button class="dropzone__clear" id="upload-clear" type="button" aria-label="Remove">✕</button>
             </div>
           </div>
-        </div>
+        </label>
+
+        <div class="upload__or"><span>or try a sample job</span></div>
+        <div class="upload__samples" id="upload-samples"><!-- injected --></div>
+
+        <button class="btn btn--primary btn--lg btn--block" id="upload-go" disabled>Ingest &amp; build estimate</button>
       </div>
     </section>
 
-    <!-- ===================== ANALYZING ===================== -->
-    <section class="screen screen--analyzing" id="screen-analyzing">
-      <div class="analyzing">
-        <div class="analyzing__ring">
-          <svg viewBox="0 0 120 120" width="120" height="120">
-            <circle class="ring-bg" cx="60" cy="60" r="52"/>
-            <circle class="ring-fg" id="ring-fg" cx="60" cy="60" r="52"/>
-          </svg>
-          <div class="analyzing__pct"><span id="analyze-pct">0</span><small>%</small></div>
+    <!-- ===================== INGEST (10s) ===================== -->
+    <section class="screen screen--ingest" id="screen-ingest">
+      <div class="ingest">
+        <div class="ingest__media" id="ingest-media">
+          <div class="ingest__frame" id="ingest-frame"><!-- video or scene --></div>
+          <div class="ingest__scan"></div>
+          <div class="ingest__dets" id="ingest-dets"></div>
+          <div class="ingest__chrome">
+            <span class="ingest__badge"><i></i> Ingesting walkthrough</span>
+            <span class="ingest__time" id="ingest-time">0:00 / 0:10</span>
+          </div>
+          <div class="ingest__caption" id="ingest-caption"></div>
         </div>
-        <h2 id="analyze-head">Building your estimate</h2>
-        <ul class="analyze-steps" id="analyze-steps"></ul>
-        <div class="analyze-found" id="analyze-found"></div>
+
+        <div class="ingest__panel">
+          <div class="ingest__head">
+            <div class="analyzing__ring">
+              <svg viewBox="0 0 120 120" width="92" height="92">
+                <circle class="ring-bg" cx="60" cy="60" r="52"/>
+                <circle class="ring-fg" id="ring-fg" cx="60" cy="60" r="52"/>
+              </svg>
+              <div class="analyzing__pct"><span id="ingest-pct">0</span><small>%</small></div>
+            </div>
+            <h2 id="ingest-head">Ingesting walkthrough…</h2>
+          </div>
+          <ul class="analyze-steps" id="ingest-steps"></ul>
+          <div class="analyze-found" id="ingest-found"></div>
+        </div>
       </div>
     </section>
 
     <!-- ===================== ESTIMATE ===================== -->
     <section class="screen screen--estimate" id="screen-estimate">
       <div class="estimate-toolbar">
-        <button class="back" data-goto="capture">← Re-film</button>
+        <button class="back" data-goto="upload">← New upload</button>
         <div class="estimate-toolbar__title">Estimate ready <span class="tag tag--ok">✓ send-ready</span></div>
         <div class="estimate-toolbar__actions">
           <button class="btn btn--ghost btn--sm" id="btn-edit">Edit</button>
@@ -255,12 +260,12 @@
               <svg viewBox="0 0 100 100" width="40" height="40"><rect width="100" height="100" rx="24" fill="url(#bg2)"/><path d="M27 52l14 14 32-34" stroke="#0b1220" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3de1b0"/><stop offset="1" stop-color="#27c2ff"/></linearGradient></defs></svg>
             </div>
             <div>
-              <strong id="doc-company">Rivera Plumbing &amp; Mechanical</strong>
-              <span id="doc-company-sub">Lic. #PL-884213 · (415) 555-0147</span>
+              <strong id="doc-company">Five Boroughs Electric Co.</strong>
+              <span id="doc-company-sub">NYC Lic. #EL-44719 · (718) 555-0192</span>
             </div>
           </div>
           <div class="doc__meta">
-            <span class="doc__estno">ESTIMATE <b id="doc-estno">#QQ-2041</b></span>
+            <span class="doc__estno">ESTIMATE <b id="doc-estno">#QQ-2044</b></span>
             <span id="doc-date">June 13, 2026</span>
             <span class="doc__valid">Valid 30 days</span>
           </div>
@@ -269,19 +274,19 @@
         <div class="doc__parties">
           <div>
             <span class="doc__label">Prepared for</span>
-            <strong id="doc-customer">M. Delgado</strong>
-            <span id="doc-address">142 Oakmont Dr, San Rafael, CA</span>
+            <strong id="doc-customer">J. Halloran</strong>
+            <span id="doc-address">1180 Grand Concourse, Bronx, NY</span>
           </div>
           <div>
             <span class="doc__label">Job</span>
-            <strong id="doc-jobtitle">Water heater replacement</strong>
-            <span id="doc-jobdesc">Remove failing 40-gal unit; install code-compliant 50-gal gas heater</span>
+            <strong id="doc-jobtitle">200A Service Upgrade + EV Circuit</strong>
+            <span id="doc-jobdesc">100A → 200A panel upgrade driven by an EV charger and AC load</span>
           </div>
         </div>
 
         <table class="doc__table">
           <thead>
-            <tr><th>Item</th><th class="num">Qty</th><th class="num">Unit</th><th class="num">Amount</th></tr>
+            <tr><th>Line item</th><th class="num">Qty</th><th class="num">Price</th></tr>
           </thead>
           <tbody id="doc-lines"><!-- injected --></tbody>
         </table>
@@ -299,7 +304,7 @@
         </div>
       </div>
 
-      <div class="estimate-footnote">Generated by QuickQuote from a 30-second walkthrough · <button class="linklike" id="btn-restart">Film another job</button></div>
+      <div class="estimate-footnote">Generated by QuickQuote from an uploaded walkthrough · <button class="linklike" id="btn-restart">Upload another job</button></div>
     </section>
   </main>
 
@@ -308,7 +313,7 @@
     <div class="modal__card">
       <button class="modal__x" id="modal-x" aria-label="Close">✕</button>
       <div id="send-step-1">
-        <h3>Send estimate <span id="modal-estno">#QQ-2041</span></h3>
+        <h3>Send estimate <span id="modal-estno">#QQ-2044</span></h3>
         <p class="modal__sub">Goes out branded as your company with a one-tap approve &amp; e-sign link.</p>
         <label class="field"><span>Send by</span>
           <div class="seg" id="send-seg">
@@ -317,20 +322,20 @@
           </div>
         </label>
         <label class="field"><span id="send-to-label">Mobile number</span>
-          <input id="send-to" type="text" value="(415) 555-0182" />
+          <input id="send-to" type="text" value="(917) 555-0148" />
         </label>
         <label class="field"><span>Message</span>
-          <textarea id="send-msg" rows="3">Hi M. Delgado — here's the estimate for the water heater replacement at 142 Oakmont. Tap to review &amp; approve. Thanks! — Rivera Plumbing</textarea>
+          <textarea id="send-msg" rows="3"></textarea>
         </label>
-        <button class="btn btn--primary btn--block" id="send-go">Send estimate · $2,661.51</button>
+        <button class="btn btn--primary btn--block" id="send-go">Send estimate · $3,945.00</button>
       </div>
       <div id="send-step-2" class="send-success" hidden>
         <div class="send-success__check">
           <svg viewBox="0 0 52 52" width="64" height="64"><circle cx="26" cy="26" r="24" fill="none" stroke="#3de1b0" stroke-width="3"/><path id="check-path" d="M16 27l7 7 14-15" fill="none" stroke="#3de1b0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </div>
         <h3>Estimate sent ✓</h3>
-        <p class="modal__sub" id="send-success-sub">Delivered to (415) 555-0182. You’ll get a ping the moment it’s approved.</p>
-        <div class="send-success__time">Walkthrough → sent in <b>58 seconds</b></div>
+        <p class="modal__sub" id="send-success-sub">Delivered. You’ll get a ping the moment it’s approved.</p>
+        <div class="send-success__time">Upload → sent in <b>58 seconds</b></div>
         <button class="btn btn--ghost btn--block" id="send-done">Done</button>
       </div>
     </div>

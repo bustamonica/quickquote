@@ -1,74 +1,68 @@
 # QuickQuote
 
-**Estimating software for contractors.** A plumber, electrician, or HVAC tech
-films a 30-second walkthrough of a job site, and QuickQuote turns it into an
-itemized, priced, **send-ready estimate** — before they're back in the truck.
+**Estimating software for contractors.** An electrician, plumber, or HVAC tech
+films a 30-second walkthrough of a job site and **uploads it** — QuickQuote
+ingests the video and turns it into an itemized, priced, **send-ready estimate**,
+before they're back in the truck.
 
-> This repository is an **interactive product demo**. It's built to be shown to
-> people (customers, investors, partners). There's no real video AI or backend
-> behind it — the walkthrough → estimate flow is simulated so the whole story
-> can be told live in about a minute.
+> This repository is an **interactive product demo**, built to be shown to people
+> (customers, investors, partners). There is **no real backend or video AI**: the
+> uploaded video never leaves your browser, the 10-second "ingest" is a simulated
+> progress pass, and the estimate is rendered from fixed sample data. It just
+> *looks* like the product so the whole story can be told live in about a minute.
 
 ![Landing](screenshots/landing.png)
 
 ---
 
-## Show it in 30 seconds
+## Run it in 30 seconds
 
-It's a static site — **no build step, no dependencies, no API keys.**
+It's a static site — **no build step, no dependencies, no API keys, no server.**
 
-**Easiest:** just open `index.html` in any browser (double-click it).
+**Easiest:** open `index.html` in any browser (double-click it).
 
 **Or serve it locally** (nicer for phones on the same network):
 
 ```bash
-# pick one
-python3 -m http.server 8000
-npx serve .
+python3 -m http.server 8000     # then open http://localhost:8000
+# or:  npx serve .
 ```
 
-Then open <http://localhost:8000>.
-
-**Or host it for free:** push to GitHub and turn on **GitHub Pages**
-(Settings → Pages → deploy from branch). Every file here is static, so it just
-works — great for pulling up on a phone, which is how contractors actually use it.
+**Or host it for free** with GitHub Pages (Settings → Pages → deploy from branch).
+Every file is static, so it just works — great for pulling up on a phone.
 
 ---
 
 ## The demo flow
 
-Click **Start a walkthrough** (or pick a trade under **Trades**) and walk through
-the four screens:
-
 | Step | What people see |
 |------|-----------------|
-| **1. Film the job** | A phone "camera" view of the work. Tap record and watch QuickQuote tag what it sees — *"40-gal heater, aged ’09"*, *"no expansion tank"*, *"corroded shutoff"* — while it transcribes the contractor talking through the job. |
-| **2. We do the take-off** | An analysis pass: identifying fixtures, flagging code gaps, matching catalog SKUs, applying local labor rates. |
-| **3. Estimate ready** | A clean, branded, itemized estimate — materials, labor, and fees, each line tagged, with subtotal, tax, and total. ![Estimate](screenshots/estimate.png) |
-| **4. Send it on-site** | Text or email it to the customer with a one-tap approve link. "Walkthrough → sent in 58 seconds." |
+| **1. Upload** | Click **Upload a walkthrough**, then drag in a video (or tap a **sample job**). The video plays right in the page — nothing is uploaded anywhere. ![Upload](screenshots/upload.png) |
+| **2. Ingest (10s)** | A 10-second processing pass over the footage: detections pop onto the frame (*"100A main · maxed out", "EV charger load · 50A"*), the narration is captioned, and a load calculation runs. ![Ingest](screenshots/ingest.png) |
+| **3. Estimate** | A clean, branded, itemized estimate — every line tagged material / labor / fee, with materials subtotal, labor, and total. ![Estimate](screenshots/estimate.png) |
+| **4. Send** | Text or email it to the customer with a one-tap approve link. *"Upload → sent in 58 seconds."* |
 
-![Walkthrough](screenshots/walkthrough.png)
+### Featured sample: 200A Service Upgrade + EV Circuit
 
-### Three sample jobs included
+Any video you upload maps to the featured estimate — a **100A → 200A panel upgrade
+driven by an EV charger and AC load** (NYC), totaling **$3,945**. Two more sample
+jobs are included for variety:
 
-- 🔧 **Plumbing** — water heater replacement → **$2,661.51**
-- ⚡ **Electrical** — 100A→200A service panel upgrade → **$3,308.48**
-- ❄️ **HVAC** — 3-ton AC condenser & coil replacement → **$4,255.77**
-
-Every dollar on screen is **computed in code** from the line items, so the math is
-always internally consistent. Figures are illustrative.
+- ⚡ **Electrical** — 200A service upgrade + EV circuit → **$3,945**
+- 🔧 **Plumbing** — water heater replacement → **$2,533.50**
+- ❄️ **HVAC** — 3-ton AC condenser & coil replacement → **$4,034**
 
 ---
 
 ## Presenter tips
 
-- **"Skip to estimate →"** (bottom of the camera screen) jumps straight to the
-  finished quote if you're short on time.
-- **"See a finished estimate →"** on the home page does the same from the start.
+- No video handy? Use a **sample job** chip on the upload screen — the demo runs
+  without a file.
+- **"See a finished estimate →"** on the home page jumps straight to the quote.
 - The **Send** button opens a realistic send sheet — toggle Text/Email, then
-  "Send" to show the approved-and-tracked confirmation.
+  "Send" for the approved-and-tracked confirmation.
 - Works on a phone. For the most authentic pitch, host it and open it on your
-  phone — the capture screen is designed to look like the real camera UI.
+  phone — the upload + ingest screens are designed to feel like the real app.
 
 ---
 
@@ -77,13 +71,14 @@ always internally consistent. Figures are illustrative.
 Plain HTML/CSS/JS — intentionally simple so it's easy to tweak before a pitch.
 
 ```
-index.html    structure for all four screens
+index.html    structure for all four screens (landing / upload / ingest / estimate)
 styles.css    design system + the "paper" estimate document
-data.js        the three sample jobs: scenes, detections, transcripts, line items
-app.js         the state machine: landing → capture → analyzing → estimate → send
+data.js        the sample jobs: scenes, detections, transcripts, line items, totals
+app.js         the state machine: landing → upload → ingest → estimate → send
 ```
 
-**Want to add a trade or change the numbers?** Everything customer-facing lives in
-`data.js`. Copy a scenario block in `SCENARIOS`, swap the line items, company, and
-detections, add its id to `SCENARIO_ORDER`, and it shows up on the home page with
-its estimate auto-calculated. No other file needs to change.
+**Want to change the numbers or add a trade?** Everything customer-facing lives in
+`data.js`. Each job's `estimate.lines` are the itemized rows; totals are computed
+from them automatically, unless a job sets `explicitTotals` (used for the EV job so
+its headline figures display exactly as provided). Add a job to `SCENARIOS` and its
+id to `SCENARIO_ORDER`, and it shows up as a sample with its estimate ready to go.
