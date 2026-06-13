@@ -136,7 +136,6 @@ const SCENARIOS = {
       jobTitle: '200A Service Upgrade + EV Circuit',
       jobDesc: '100A → 200A panel upgrade driven by an EV charger and AC load',
       contact: { phone: '(917) 555-0148', email: 'j.halloran@email.com' },
-      explicitTotals: { materials: 2445, labor: 1500, total: 3945 },
       lines: [
         { desc: '200A meter-main combo panel', sub: 'Outdoor-rated, 40-space', qty: '1',     amount: 385,  kind: 'material' },
         { desc: '200A main breaker',           sub: '',                        qty: '1',     amount: 95,   kind: 'material' },

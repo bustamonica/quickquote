@@ -45,10 +45,10 @@ Every file is static, so it just works — great for pulling up on a phone.
 ### Featured sample: 200A Service Upgrade + EV Circuit
 
 Any video you upload maps to the featured estimate — a **100A → 200A panel upgrade
-driven by an EV charger and AC load** (NYC), totaling **$3,945**. Two more sample
+driven by an EV charger and AC load** (NYC), totaling **$3,770**. Two more sample
 jobs are included for variety:
 
-- ⚡ **Electrical** — 200A service upgrade + EV circuit → **$3,945**
+- ⚡ **Electrical** — 200A service upgrade + EV circuit → **$3,770**
 - 🔧 **Plumbing** — water heater replacement → **$2,533.50**
 - ❄️ **HVAC** — 3-ton AC condenser & coil replacement → **$4,034**
 
